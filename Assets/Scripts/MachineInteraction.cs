@@ -20,7 +20,7 @@ public class MachineInteraction : MonoBehaviour
 
         float distance = Vector3.Distance(playerTransform.position, transform.position);
 
-        if (distance <= interactionDistance)
+        if (distance <= interactionDistance && IsClosestMachine(distance))
         {
             if (machineCanvas != null && !machineCanvas.activeSelf)
                 machineCanvas.SetActive(true);
@@ -38,9 +38,28 @@ public class MachineInteraction : MonoBehaviour
         }
     }
 
+    bool IsClosestMachine(float myDistance)
+    {
+        DangoMaxerinteraction dango = FindObjectOfType<DangoMaxerinteraction>();
+        if (dango != null && dango.playerTransform != null)
+        {
+            float dangoDist = Vector3.Distance(playerTransform.position, dango.transform.position);
+            if (dangoDist <= myDistance) return false; // Dango mixer zyada paas hai
+        }
+        return true;
+    }
+
+    PickupSystem FindPickupSystem()
+    {
+        PickupSystem pickup = playerTransform.GetComponent<PickupSystem>();
+        if (pickup == null) pickup = playerTransform.GetComponentInChildren<PickupSystem>(true);
+        if (pickup == null) pickup = playerTransform.GetComponentInParent<PickupSystem>();
+        return pickup;
+    }
+
     void TryRefillFromHands()
     {
-        PickupSystem pickupSystem = playerTransform.GetComponent<PickupSystem>();
+        PickupSystem pickupSystem = FindPickupSystem();
         if (pickupSystem != null)
         {
             GameObject heldObj = pickupSystem.GetHeldItem();
@@ -60,10 +79,9 @@ public class MachineInteraction : MonoBehaviour
     {
         if (matchaMachine != null)
         {
-            PickupSystem pickupSystem = playerTransform.GetComponent<PickupSystem>();
+            PickupSystem pickupSystem = FindPickupSystem();
             Transform holdPt = (pickupSystem != null) ? pickupSystem.holdPoint : null;
 
-            // MakeMatchaLatte ko holdPoint bhejenge taaki cup wahan spawn ho sake
             matchaMachine.MakeMatchaLatte(holdPt);
         }
     }
